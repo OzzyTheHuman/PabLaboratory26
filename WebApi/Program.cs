@@ -12,7 +12,7 @@ public class Program
         // Add services to the container.
         builder.Services.AddAuthorization();
         //kontener tworzy instancje abysmy nie musieli tego robic
-        builder.Services.AddSingleton<ICustomerService, MemoryCustomerService>();
+        builder.Services.AddSingleton<ICustomerServiceOLD, MemoryCustomerServiceOld>();
 
         // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
         builder.Services.AddOpenApi();
@@ -29,9 +29,9 @@ public class Program
 
         app.UseAuthorization();
 
-        app.MapGet("/api/customers", (ICustomerService service ,HttpContext httpContext) =>
+        app.MapGet("/api/customers", (ICustomerServiceOLD serviceOld ,HttpContext httpContext) =>
             {
-                return service.GetCustomers();
+                return serviceOld.GetCustomers();
             })
             .WithName("GetCustomers");
 
