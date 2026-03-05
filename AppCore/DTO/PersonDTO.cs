@@ -2,7 +2,7 @@ using AppCore.Models.Enums;
 
 namespace AppCore.DTO;
 
-public record PersonDTO : ContactBaseDTO.ContactBaseDto
+public record PersonDTO : ContactBaseDto
 {
     public string FirstName { get; init; }
     public string LastName { get; init; }
@@ -21,7 +21,7 @@ public record CreatePersonDto(
     DateTime? BirthDate,
     Gender Gender,
     Guid? EmployerId,
-    ContactBaseDTO.AddressDto? Address
+    AddressDto? Address
 );
 
 public record UpdatePersonDto(
@@ -33,6 +33,6 @@ public record UpdatePersonDto(
     DateTime? BirthDate,
     Gender? Gender,
     Guid? EmployerId,
-    ContactBaseDTO.AddressDto? Address,
+    AddressDto? Address,
     ContactStatus? Status
 );

@@ -2,10 +2,8 @@ using AppCore.Models.Enums;
 
 namespace AppCore.DTO;
 
-public class ContactBaseDTO
+public abstract record ContactBaseDto
 {
-    public abstract record ContactBaseDto
-    {
         public Guid Id { get; init; }
         public string Email { get; init; }
         public string Phone { get; init; }
@@ -13,13 +11,12 @@ public class ContactBaseDTO
         public ContactStatus Status { get; init; }
         public List<string> Tags { get; init; } = new();
         public DateTime CreatedAt { get; init; }
-    }
+}
 
-    public record AddressDto(
+public record AddressDto(
         string Street,
         string City,
         string PostalCode,
         string Country,
         AddressType Type
-    );
-}
+        );
