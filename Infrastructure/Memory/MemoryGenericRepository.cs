@@ -8,7 +8,7 @@ namespace Infrastructure.Memory;
 public class MemoryGenericRepository<T> : IGenericRepositoryAsync<T>
     where T : EntityBase
 {
-    private Dictionary<Guid, T> _data = new();
+    protected Dictionary<Guid, T> _data = new();
 
     public Task<T?> FindByIdAsync(Guid id)
     {
@@ -27,7 +27,7 @@ public class MemoryGenericRepository<T> : IGenericRepositoryAsync<T>
     {
         if (_data.ContainsKey(entity.Id))
         {
-            throw new Exception($"Add operation error. Entity with {entity.Id} ID already exists in database");
+            throw new InvalidOperationException($"Add operation error. Entity with {entity.Id} ID already exists in database");
         }
         
         _data.Add(entity.Id, entity);
@@ -38,7 +38,7 @@ public class MemoryGenericRepository<T> : IGenericRepositoryAsync<T>
     {
         if (!_data.ContainsKey(entity.Id))
         {
-            throw new Exception($"Update operation error. Entity with {entity.Id} ID doesn't exists in database");
+            throw new KeyNotFoundException($"Update operation error. Entity with {entity.Id} ID doesn't exists in database");
         }
 
         _data[entity.Id] = entity;
@@ -62,7 +62,7 @@ public class MemoryGenericRepository<T> : IGenericRepositoryAsync<T>
     {
         if (!_data.ContainsKey(id))
         {
-            throw new Exception($"Remove operation error. Entity with {id} ID doesn't exists in database");
+            throw new KeyNotFoundException($"Remove operation error. Entity with {id} ID doesn't exists in database");
         }
         
         _data.Remove(id);
