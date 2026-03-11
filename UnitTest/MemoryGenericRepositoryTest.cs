@@ -105,7 +105,7 @@ public class MemoryGenericRepositoryTest
         };
         await _repo.AddAsync(person);
 
-        // Act - zmieniamy imię na Ewa i aktualizujemy
+        // Act
         person.FirstName = "Ewa";
         await _repo.UpdateAsync(person);
 
