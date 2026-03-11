@@ -1,15 +1,38 @@
 ﻿using AppCore.Interfaces;
 using AppCore.Models;
+using AppCore.Models.Enums;
 
 namespace Infrastructure.Memory;
 
 public class MemoryPersonRepository : MemoryGenericRepository<Person>, IPersonRepositoryAsync
 {
+    // dodano mniej wlasciwosci Person niz zakladam ze potrzeba
+    public MemoryPersonRepository() : base()
+    {
+        _data.Add(Guid.NewGuid(), new Person()
+        {
+            FirstName = "Adam",
+            LastName = "Nowak",
+            Gender = Gender.Male,
+        });
+        _data.Add(Guid.NewGuid(), new Person()
+        {
+            FirstName = "Ewa",
+            LastName = "Nowak",
+            Gender = Gender.Female,
+        });
+        _data.Add(Guid.NewGuid(), new Person()
+        {
+            FirstName = "Olu",
+            LastName = "Nowak",
+            Gender = Gender.NotSpecified,
+        });
+    }
+    
     public Task<IEnumerable<Person>> GetEmployeesByCompanyIdAsync(Guid companyId)
     {
         IEnumerable<Person> result = _data.Values
-            .Where(person => person.Employer != null && person.Employer.Id == companyId)
-            .ToList();
+            .Where(person => person.Employer != null && person.Employer.Id == companyId);
 
         return Task.FromResult(result);
     }
@@ -17,9 +40,13 @@ public class MemoryPersonRepository : MemoryGenericRepository<Person>, IPersonRe
     public Task<IEnumerable<Person>> GetMembersByOrganizationIdAsync(Guid organizationId)
     {
         IEnumerable<Person> result = _data.Values
-            .Where(person => person.Organization != null && person.Organization.Id == organizationId)
-            .ToList();
+            .Where(person => person.Organization != null && person.Organization.Id == organizationId);
 
         return Task.FromResult(result);
+    }
+    
+    public Task<IEnumerable<Person>> SearchAsync(string query)
+    {
+        throw new NotImplementedException();
     }
 }
