@@ -10,6 +10,7 @@ using Xunit; // Pamiętaj o tym usingu!
 
 public class MemoryGenericRepositoryTest
 {
+    
     private readonly IGenericRepositoryAsync<Person> _repo = new MemoryGenericRepository<Person>();
 
     [Fact]
