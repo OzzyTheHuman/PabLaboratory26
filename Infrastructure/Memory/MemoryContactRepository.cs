@@ -6,7 +6,7 @@ namespace Infrastructure.Memory;
 
 public class MemoryContactRepository : MemoryGenericRepository<Contact>, IContactRepositoryAsync
 {
-    public Task<PagedResult<Contact>> SearchContactsAsync(ContactSearchDto searchDto)
+    public async Task<PagedResult<Contact>> SearchContactsAsync(ContactSearchDto searchDto)
     {
         IEnumerable<Contact> query = _data.Values;
 
@@ -44,17 +44,17 @@ public class MemoryContactRepository : MemoryGenericRepository<Contact>, IContac
             .ToList();
 
         var result = new PagedResult<Contact>(items, totalCount, searchDto.Page, searchDto.PageSize);
-        return Task.FromResult(result);
+        return await Task.FromResult(result);
     
     }
 
-    public Task<IEnumerable<Contact>> GetContactsByTagAsync(Guid tagId)
+    public async Task<IEnumerable<Contact>> GetContactsByTagAsync(Guid tagId)
     {
         IEnumerable<Contact> result = _data.Values
             .Where(c => c.Tags != null && c.Tags.Any(t => t.Id == tagId))
             .ToList();
 
-        return Task.FromResult(result);
+        return await Task.FromResult(result);
     }
 
     public Task AddNoteToContactAsync(Guid contactId, Note note)
@@ -76,15 +76,15 @@ public class MemoryContactRepository : MemoryGenericRepository<Contact>, IContac
         return Task.CompletedTask;
     }
 
-    public Task<IEnumerable<Note>> GetContactNotesAsync(Guid contactId)
+    public async Task<IEnumerable<Note>> GetContactNotesAsync(Guid contactId)
     {
         if (_data.TryGetValue(contactId, out var contact))
         {
             IEnumerable<Note> result = contact.Notes ?? new List<Note>();
-            return Task.FromResult(result);
+            return await Task.FromResult(result);
         }
 
-        return Task.FromResult<IEnumerable<Note>>(new List<Note>());
+        return await Task.FromResult<IEnumerable<Note>>(new List<Note>());
     }
 
     public Task AddTagToContactAsync(Guid contactId, Guid tagId)

@@ -16,9 +16,9 @@ public class MemoryContactUnitOfWork (
     public ICompanyRepositoryAsync Companies => companies;
     public IOrganizationRepositoryAsync Organizations => organizations;
     
-    public Task<int> SaveChangesAsync()
+    public async Task<int> SaveChangesAsync()
     {
-        return Task.FromResult(0);
+        return await Task.FromResult(0);
     }
 
     public Task BeginTransactionAsync()

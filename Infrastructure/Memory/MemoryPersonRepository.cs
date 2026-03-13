@@ -29,23 +29,23 @@ public class MemoryPersonRepository : MemoryGenericRepository<Person>, IPersonRe
         });
     }
     
-    public Task<IEnumerable<Person>> GetEmployeesByCompanyIdAsync(Guid companyId)
+    public async Task<IEnumerable<Person>> GetEmployeesByCompanyIdAsync(Guid companyId)
     {
         IEnumerable<Person> result = _data.Values
             .Where(person => person.Employer != null && person.Employer.Id == companyId);
 
-        return Task.FromResult(result);
+        return await Task.FromResult(result);
     }
 
-    public Task<IEnumerable<Person>> GetMembersByOrganizationIdAsync(Guid organizationId)
+    public async Task<IEnumerable<Person>> GetMembersByOrganizationIdAsync(Guid organizationId)
     {
         IEnumerable<Person> result = _data.Values
             .Where(person => person.Organization != null && person.Organization.Id == organizationId);
 
-        return Task.FromResult(result);
+        return await Task.FromResult(result);
     }
     
-    public Task<IEnumerable<Person>> SearchAsync(string query)
+    public async Task<IEnumerable<Person>> SearchAsync(string query)
     {
         IEnumerable<Person> result = _data.Values.Where(person => person.FirstName == query ||
                                                                   person.LastName == query ||
@@ -61,6 +61,6 @@ public class MemoryPersonRepository : MemoryGenericRepository<Person>, IPersonRe
                                                                   person.Address.Country == query ||
                                                                   person.Address.PostalCode == query ||
                                                                   person.Address.Street == query);
-        return Task.FromResult(result);
+        return await Task.FromResult(result);
     }
 }
