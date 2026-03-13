@@ -47,6 +47,20 @@ public class MemoryPersonRepository : MemoryGenericRepository<Person>, IPersonRe
     
     public Task<IEnumerable<Person>> SearchAsync(string query)
     {
-        throw new NotImplementedException();
+        IEnumerable<Person> result = _data.Values.Where(person => person.FirstName == query ||
+                                                                  person.LastName == query ||
+                                                                  person.Gender.ToString() == query ||
+                                                                  person.MiddleName == query ||
+                                                                  person.Position == query ||
+                                                                  person.Email == query ||
+                                                                  person.Phone == query ||
+                                                                  person.Employer.Name == query ||
+                                                                  person.Employer.Industry == query || 
+                                                                  person.Organization.Name == query ||
+                                                                  person.Address.City == query ||
+                                                                  person.Address.Country == query ||
+                                                                  person.Address.PostalCode == query ||
+                                                                  person.Address.Street == query);
+        return Task.FromResult(result);
     }
 }
