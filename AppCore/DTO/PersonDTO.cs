@@ -12,56 +12,22 @@ public record PersonDTO : ContactBaseDto
     public Gender Gender { get; init; }
     public Guid? EmployerId { get; init; }
     
-    // nie ma takich pol jak email np. mozna rozwazyc dodanie (tak jak jest nizej)
+    // Formularz "DO CZYTANIA" (Wyjście z systemu)
     public static PersonDTO FromEntity(Person person) => new()
     {
-        Id =  person.Id,
+        Id = person.Id,
+        Email = person.Email,
+        Phone = person.Phone,
+        Status = person.Status,
+        CreatedAt = person.CreatedAt,
+        Address = AddressDto.FromEntity(person.Address),
+        Tags = person.Tags?.Select(t => $"{t.Name};{t.Color}").ToList() ?? new List<string>(),
+        Notes = person.Notes?.Select(n => $"{n.Content};{n.CreatedAt};{n.CreatedBy}").ToList() ?? new List<string>(),
         FirstName = person.FirstName,
         LastName = person.LastName,
         Position = person.Position,
         BirthDate = person.BirthDate,
         Gender = person.Gender,
-        EmployerId = person.Employer?.Id,
-    };
-    
-    // zeby dzialalo mapowanie employer to trzeba wziasc wiecej danych, moze z innego dto ?
-    public static explicit operator Person(PersonDTO dto) => new()
-    {
-        FirstName = dto.FirstName,
-        LastName = dto.LastName,
-        Position = dto.Position,
-        BirthDate = dto.BirthDate,
-        Gender = dto.Gender,
+        EmployerId = person.Employer?.Id
     };
 }
-
-
-
-
-
-
-
-public record CreatePersonDto(
-    string FirstName,
-    string LastName,
-    string Email,
-    string Phone,
-    string? Position,
-    DateTime? BirthDate,
-    Gender Gender,
-    Guid? EmployerId,
-    AddressDto? Address
-);
-
-public record UpdatePersonDto(
-    string? FirstName,
-    string? LastName,
-    string? Email,
-    string? Phone,
-    string? Position,
-    DateTime? BirthDate,
-    Gender? Gender,
-    Guid? EmployerId,
-    AddressDto? Address,
-    ContactStatus? Status
-);
