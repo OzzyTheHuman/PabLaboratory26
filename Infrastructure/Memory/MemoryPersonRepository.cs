@@ -44,6 +44,13 @@ public class MemoryPersonRepository : MemoryGenericRepository<Person>, IPersonRe
 
         return await Task.FromResult(result);
     }
+
+    public Task RemoveByIdAsync(Guid id)
+    {
+        _data.Remove(id);
+        
+        return Task.CompletedTask;
+    }
     
     public async Task<IEnumerable<Person>> SearchAsync(string query)
     {

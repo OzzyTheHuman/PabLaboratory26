@@ -30,4 +30,23 @@ public record PersonDTO : ContactBaseDto
         Gender = person.Gender,
         EmployerId = person.Employer?.Id
     };
+    
+    // Formularz "DO ZAPISU" (Wejście do systemu)
+    public static Person ToEntity(PersonDTO dto, Guid id) => new Person()
+    {
+        Id = id,
+        Email = dto.Email,
+        Phone = dto.Phone,
+        Status = dto.Status,
+        CreatedAt = dto.CreatedAt == default ? DateTime.UtcNow : dto.CreatedAt,
+        Address = AddressDto.ToEntity(dto.Address),
+        FirstName = dto.FirstName,
+        LastName = dto.LastName,
+        Position = dto.Position,
+        BirthDate = dto.BirthDate,
+        Gender = dto.Gender,
+        Employer = dto.EmployerId.HasValue
+            ? new Company { Id = dto.EmployerId.Value }
+            : null
+    };
 }
