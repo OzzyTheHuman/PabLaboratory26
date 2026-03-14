@@ -56,6 +56,17 @@ public class MemoryContactRepository : MemoryGenericRepository<Contact>, IContac
 
         return await Task.FromResult(result);
     }
+    
+    public async Task<IEnumerable<Note>> GetContactNotesAsync(Guid contactId)
+    {
+        if (_data.TryGetValue(contactId, out var contact))
+        {
+            IEnumerable<Note> result = contact.Notes ?? new List<Note>();
+            return await Task.FromResult(result);
+        }
+
+        return await Task.FromResult<IEnumerable<Note>>(new List<Note>());
+    }
 
     public Task AddNoteToContactAsync(Guid contactId, Note note)
     {
@@ -70,23 +81,34 @@ public class MemoryContactRepository : MemoryGenericRepository<Contact>, IContac
         }
         else
         {
-            throw new KeyNotFoundException($"Remove tag from contact operation error. Contact with {contactId} ID wasnt found.");
+            throw new KeyNotFoundException($"Add note to contact operation error. Contact with {contactId} ID wasnt found.");
         }
 
         return Task.CompletedTask;
     }
-
-    public async Task<IEnumerable<Note>> GetContactNotesAsync(Guid contactId)
+    
+    public Task RemoveNoteFromContactAsync(Guid contactId, Note note)
     {
         if (_data.TryGetValue(contactId, out var contact))
         {
-            IEnumerable<Note> result = contact.Notes ?? new List<Note>();
-            return await Task.FromResult(result);
+            if (contact.Notes != null)
+            {
+                var noteToRemove = contact.Notes.FirstOrDefault(n => n.Id == note.Id);
+
+                if (noteToRemove != null)
+                {
+                    contact.Notes.Remove(noteToRemove);
+                }
+            }
+        }
+        else
+        {
+            throw new KeyNotFoundException($"Remove note from contact operation error. Contact with {contactId} ID wasnt found or note with {note.Id} ID wasnt found.");
         }
 
-        return await Task.FromResult<IEnumerable<Note>>(new List<Note>());
+        return Task.CompletedTask;
     }
-
+    
     public Task AddTagToContactAsync(Guid contactId, Guid tagId)
     {
         if (_data.TryGetValue(contactId, out var contact))
@@ -103,12 +125,13 @@ public class MemoryContactRepository : MemoryGenericRepository<Contact>, IContac
         }
         else
         {
-            throw new KeyNotFoundException($"Remove tag from contact operation error. Contact with {contactId} ID wasnt found.");
+            throw new KeyNotFoundException($"Remove tag from contact operation error. Contact with {contactId} ID wasnt found or tag with {tagId} already exist.");
         }
 
         return Task.CompletedTask;
     }
 
+    
     public Task RemoveTagFromContactAsync(Guid contactId, Guid tagId)
     {
         if (_data.TryGetValue(contactId, out var contact))
@@ -119,13 +142,13 @@ public class MemoryContactRepository : MemoryGenericRepository<Contact>, IContac
 
                 if (tagToRemove != null)
                 {
-                    contact.Tags.Remove(tagToRemove); // Usuwamy go z listy
+                    contact.Tags.Remove(tagToRemove);
                 }
             }
         }
         else
         {
-            throw new KeyNotFoundException($"Remove tag from contact operation error. Contact with {contactId} ID wasnt found.");
+            throw new KeyNotFoundException($"Remove tag from contact operation error. Contact with {contactId} ID wasnt found or tag with {tagId} isnt bound.");
         }
 
         return Task.CompletedTask;

@@ -5,7 +5,8 @@ namespace Infrastructure.Memory;
 public class MemoryContactUnitOfWork (
     IPersonRepositoryAsync persons, 
     ICompanyRepositoryAsync companies, 
-    IOrganizationRepositoryAsync organizations) : IContactUnitOfWork
+    IOrganizationRepositoryAsync organizations, 
+    IContactRepositoryAsync contacts) : IContactUnitOfWork
 {
     public ValueTask DisposeAsync()
     {
@@ -13,6 +14,7 @@ public class MemoryContactUnitOfWork (
     }
 
     public IPersonRepositoryAsync Persons => persons;
+    public IContactRepositoryAsync Contacts => contacts;
     public ICompanyRepositoryAsync Companies => companies;
     public IOrganizationRepositoryAsync Organizations => organizations;
     

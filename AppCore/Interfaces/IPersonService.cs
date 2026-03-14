@@ -6,7 +6,7 @@ namespace AppCore.Interfaces;
 public interface IPersonService
 {
     Task<PagedResult<PersonDTO>> FindAllPeoplePaged(int page, int size);
-    Task<IAsyncEnumerable<PersonDTO>> FindPeopleFromCompany(Guid companyId);
+    Task<IEnumerable<PersonDTO>> FindPeopleFromCompany(Guid companyId);
     Task CreatePersonFromDto(PersonDTO personDto);
     Task EditPersonProperties(PersonDTO personDto);
     Task RemoveContact(Guid contactId);
