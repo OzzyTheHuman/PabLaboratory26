@@ -128,7 +128,7 @@ public class MemoryGenericRepositoryTest
         });
 
         // Act
-        await _repo.RemoveByIdAsync(personId);
+        await _repo.RemoveById(personId);
 
         // Assert
         var checkPerson = await _repo.FindByIdAsync(personId);

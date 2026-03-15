@@ -6,13 +6,13 @@ namespace Infrastructure.Memory;
 
 public class MemoryOrganizationRepository : MemoryGenericRepository<Organization>, IOrganizationRepositoryAsync
 {
-    public Task<IEnumerable<Organization>> GetOrganizationsByTypeAsync(OrganizationType type)
+    public async Task<IEnumerable<Organization>> GetOrganizationsByTypeAsync(OrganizationType type)
     {
         IEnumerable<Organization> result = _data.Values
             .Where(org => org.Type == type)
             .ToList();
         
-        return Task.FromResult(result);
+        return await Task.FromResult(result);
     }
 
     public async Task<IEnumerable<Person>> GetPeopleFromOrganizationByIdAsync(Guid organizationId)

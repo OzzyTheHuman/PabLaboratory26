@@ -6,7 +6,7 @@ namespace Infrastructure.Memory;
 
 public class MemoryContactRepository : MemoryGenericRepository<Contact>, IContactRepositoryAsync
 {
-    public Task<PagedResult<Contact>> SearchContactsAsync(ContactSearchDto searchDto)
+    public async Task<PagedResult<Contact>> SearchContactsAsync(ContactSearchDto searchDto)
     {
         IEnumerable<Contact> query = _data.Values;
 
@@ -44,17 +44,28 @@ public class MemoryContactRepository : MemoryGenericRepository<Contact>, IContac
             .ToList();
 
         var result = new PagedResult<Contact>(items, totalCount, searchDto.Page, searchDto.PageSize);
-        return Task.FromResult(result);
+        return await Task.FromResult(result);
     
     }
 
-    public Task<IEnumerable<Contact>> GetContactsByTagAsync(Guid tagId)
+    public async Task<IEnumerable<Contact>> GetContactsByTagAsync(Guid tagId)
     {
         IEnumerable<Contact> result = _data.Values
             .Where(c => c.Tags != null && c.Tags.Any(t => t.Id == tagId))
             .ToList();
 
-        return Task.FromResult(result);
+        return await Task.FromResult(result);
+    }
+    
+    public async Task<IEnumerable<Note>> GetContactNotesAsync(Guid contactId)
+    {
+        if (_data.TryGetValue(contactId, out var contact))
+        {
+            IEnumerable<Note> result = contact.Notes ?? new List<Note>();
+            return await Task.FromResult(result);
+        }
+
+        return await Task.FromResult<IEnumerable<Note>>(new List<Note>());
     }
 
     public Task AddNoteToContactAsync(Guid contactId, Note note)
@@ -70,23 +81,34 @@ public class MemoryContactRepository : MemoryGenericRepository<Contact>, IContac
         }
         else
         {
-            throw new KeyNotFoundException($"Remove tag from contact operation error. Contact with {contactId} ID wasnt found.");
+            throw new KeyNotFoundException($"Add note to contact operation error. Contact with {contactId} ID wasnt found.");
         }
 
         return Task.CompletedTask;
     }
-
-    public Task<IEnumerable<Note>> GetContactNotesAsync(Guid contactId)
+    
+    public Task RemoveNoteFromContactAsync(Guid contactId, Note note)
     {
         if (_data.TryGetValue(contactId, out var contact))
         {
-            IEnumerable<Note> result = contact.Notes ?? new List<Note>();
-            return Task.FromResult(result);
+            if (contact.Notes != null)
+            {
+                var noteToRemove = contact.Notes.FirstOrDefault(n => n.Id == note.Id);
+
+                if (noteToRemove != null)
+                {
+                    contact.Notes.Remove(noteToRemove);
+                }
+            }
+        }
+        else
+        {
+            throw new KeyNotFoundException($"Remove note from contact operation error. Contact with {contactId} ID wasnt found or note with {note.Id} ID wasnt found.");
         }
 
-        return Task.FromResult<IEnumerable<Note>>(new List<Note>());
+        return Task.CompletedTask;
     }
-
+    
     public Task AddTagToContactAsync(Guid contactId, Guid tagId)
     {
         if (_data.TryGetValue(contactId, out var contact))
@@ -103,12 +125,13 @@ public class MemoryContactRepository : MemoryGenericRepository<Contact>, IContac
         }
         else
         {
-            throw new KeyNotFoundException($"Remove tag from contact operation error. Contact with {contactId} ID wasnt found.");
+            throw new KeyNotFoundException($"Remove tag from contact operation error. Contact with {contactId} ID wasnt found or tag with {tagId} already exist.");
         }
 
         return Task.CompletedTask;
     }
 
+    
     public Task RemoveTagFromContactAsync(Guid contactId, Guid tagId)
     {
         if (_data.TryGetValue(contactId, out var contact))
@@ -119,13 +142,13 @@ public class MemoryContactRepository : MemoryGenericRepository<Contact>, IContac
 
                 if (tagToRemove != null)
                 {
-                    contact.Tags.Remove(tagToRemove); // Usuwamy go z listy
+                    contact.Tags.Remove(tagToRemove);
                 }
             }
         }
         else
         {
-            throw new KeyNotFoundException($"Remove tag from contact operation error. Contact with {contactId} ID wasnt found.");
+            throw new KeyNotFoundException($"Remove tag from contact operation error. Contact with {contactId} ID wasnt found or tag with {tagId} isnt bound.");
         }
 
         return Task.CompletedTask;

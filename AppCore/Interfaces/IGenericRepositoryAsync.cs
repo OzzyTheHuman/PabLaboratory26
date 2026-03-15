@@ -9,5 +9,5 @@ public interface IGenericRepositoryAsync<T> where T : class
     Task<PagedResult<T>> FindPagedAsync(int page, int pageSize);
     Task<T> AddAsync(T entity);
     Task<T> UpdateAsync(T entity);
-    Task RemoveByIdAsync(Guid id);
+    Task RemoveById(Guid id);
 }

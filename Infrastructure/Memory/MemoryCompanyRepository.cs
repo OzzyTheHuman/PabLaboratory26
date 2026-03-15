@@ -6,20 +6,20 @@ namespace Infrastructure.Memory;
 
 public class MemoryCompanyRepository : MemoryGenericRepository<Company>, ICompanyRepositoryAsync
 {
-    public Task<IEnumerable<Company>> GetCompaniesByNameAsync(string companyName)
+    public async Task<IEnumerable<Company>> GetCompaniesByNameAsync(string companyName)
     {
         IEnumerable<Company> result = _data.Values
             .Where(comp => comp.Name == companyName)
             .ToList();
 
-        return Task.FromResult(result);
+        return await Task.FromResult(result);
     }
 
-    public Task<Company> GetCompanyByNIPAsync(string NIP)
+    public async Task<Company> GetCompanyByNIPAsync(string NIP)
     {
         var company = _data.Values.FirstOrDefault(c => c.NIP == NIP);
 
-        return Task.FromResult(company);
+        return await Task.FromResult(company);
     }
 
     public async Task<IEnumerable<Person>> GetCompanyEmployeesAsync(Guid companyId)

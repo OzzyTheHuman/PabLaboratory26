@@ -10,20 +10,19 @@ public class MemoryGenericRepository<T> : IGenericRepositoryAsync<T>
 {
     protected Dictionary<Guid, T> _data = new();
 
-    public Task<T?> FindByIdAsync(Guid id)
+    public async Task<T?> FindByIdAsync(Guid id)
     {
         var result = _data.TryGetValue(id, out var value) ? value : null;
-        return Task.FromResult(result);
+        return await Task.FromResult(result);
     }
 
-    public Task<IEnumerable<T>> FindAllAsync()
+    public async Task<IEnumerable<T>> FindAllAsync()
     {
-        
         IEnumerable<T> result = _data.Values.ToList();
-        return Task.FromResult(result);
+        return await Task.FromResult(result);
     }
 
-    public Task<T> AddAsync(T entity)
+    public async Task<T> AddAsync(T entity)
     {
         if (_data.ContainsKey(entity.Id))
         {
@@ -31,10 +30,10 @@ public class MemoryGenericRepository<T> : IGenericRepositoryAsync<T>
         }
         
         _data.Add(entity.Id, entity);
-        return Task.FromResult(entity);
+        return await Task.FromResult(entity);
     }
     
-    public Task<T> UpdateAsync(T entity)
+    public async Task<T> UpdateAsync(T entity)
     {
         if (!_data.ContainsKey(entity.Id))
         {
@@ -42,10 +41,10 @@ public class MemoryGenericRepository<T> : IGenericRepositoryAsync<T>
         }
 
         _data[entity.Id] = entity;
-        return Task.FromResult(entity);
+        return await Task.FromResult(entity);
     }
     
-    public Task<PagedResult<T>> FindPagedAsync(int page, int pageSize)
+    public async Task<PagedResult<T>> FindPagedAsync(int page, int pageSize)
     {
         var totalCount = _data.Count;
         
@@ -55,10 +54,10 @@ public class MemoryGenericRepository<T> : IGenericRepositoryAsync<T>
             .ToList();
 
         var result = new PagedResult<T>(items, totalCount, page, pageSize);
-        return Task.FromResult(result);
+        return await Task.FromResult(result);
     }
 
-    public Task RemoveByIdAsync(Guid id)
+    public Task RemoveById(Guid id)
     {
         if (!_data.ContainsKey(id))
         {
