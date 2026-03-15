@@ -9,11 +9,20 @@ public class Program
     {
         var builder = WebApplication.CreateBuilder(args);
 
+        builder.Services.AddControllers(); 
+        
         // Add services to the container.
         builder.Services.AddAuthorization();
+        
         //kontener tworzy instancje abysmy nie musieli tego robic
-        builder.Services.AddSingleton<ICustomerServiceOLD, MemoryCustomerServiceOld>();
-
+        //builder.Services.AddSingleton<ICustomerServiceOLD, MemoryCustomerServiceOld>();
+        builder.Services.AddSingleton<ICompanyRepositoryAsync, MemoryCompanyRepository>();
+        builder.Services.AddSingleton<IContactRepositoryAsync, MemoryContactRepository>();
+        builder.Services.AddSingleton<IContactUnitOfWork, MemoryContactUnitOfWork>();
+        builder.Services.AddSingleton<IOrganizationRepositoryAsync, MemoryOrganizationRepository>();
+        builder.Services.AddSingleton<IPersonRepositoryAsync, MemoryPersonRepository>();
+        builder.Services.AddSingleton<IPersonService, MemoryPersonService>();
+        
         // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
         builder.Services.AddOpenApi();
 
@@ -26,15 +35,15 @@ public class Program
         }
 
         app.UseHttpsRedirection();
-
         app.UseAuthorization();
-
+        app.MapControllers();
+        /*
         app.MapGet("/api/customers", (ICustomerServiceOLD serviceOld ,HttpContext httpContext) =>
             {
                 return serviceOld.GetCustomers();
             })
             .WithName("GetCustomers");
-
+        */
         app.Run();
     }
 }
