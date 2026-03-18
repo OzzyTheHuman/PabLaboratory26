@@ -9,36 +9,46 @@ public class MemoryPersonService(IContactUnitOfWork unitOfWork) : IPersonService
     public async Task<PagedResult<PersonDTO>> FindAllPeoplePaged(int page, int size)
     {
         var peoplePage = await unitOfWork.Persons.FindPagedAsync(page, size);
-        
         var dtos = peoplePage.Items.Select(p => PersonDTO.FromEntity(p)).ToList();
-       
+        
         return new PagedResult<PersonDTO>(dtos, peoplePage.TotalCount, peoplePage.Page, peoplePage.PageSize);
     }
 
     public async Task<IEnumerable<PersonDTO>> FindPeopleFromCompany(Guid companyId)
     {
-        var empolyees = await unitOfWork.Persons.GetEmployeesByCompanyIdAsync(companyId);
-        
-        var dtos = empolyees.Select(p => PersonDTO.FromEntity(p));
+        var employees = await unitOfWork.Persons.GetEmployeesByCompanyIdAsync(companyId);
+        var dtos = employees.Select(p => PersonDTO.FromEntity(p));
         
         return dtos;
     }
 
-    public async Task CreatePersonFromDto(PersonDTO personDto)
+    public async Task<Person> AddPerson(PersonDTO personDto)
     {
         var newId = Guid.NewGuid();
-
         var personEntity = PersonDTO.ToEntity(personDto, newId);
-
         await unitOfWork.Persons.AddAsync(personEntity);
-
         await unitOfWork.SaveChangesAsync();
+        
+        return personEntity;
     }
 
+    public Task<PersonDTO> GetById(Guid personId)
+    {
+        var employees = unitOfWork.Persons.GetEmployeesByCompanyIdAsync(personId);
+        // nie skonczone
+    }
+
+    public async Task<Person> UpdatePerson(PersonDTO personDto)
+    {
+        var personEntity = PersonDTO.ToEntity(personDto, personDto.Id);
+        var person = await unitOfWork.Persons.UpdateAsync(personEntity);
+        await unitOfWork.SaveChangesAsync();
+        return person;
+    }
+    
     public async Task EditPersonProperties(PersonDTO personDto)
     {
         var personEntity = PersonDTO.ToEntity(personDto, personDto.Id);
-        
         await unitOfWork.Persons.UpdateAsync(personEntity);
     }
 
