@@ -1,0 +1,59 @@
+	using AppCore.DTO;
+	using AppCore.Interfaces;
+	using AppCore.Validators.Shared;
+	using FluentValidation;
+
+	public class CreatePersonDtoValidator : AbstractValidator<PersonDTO>
+	{
+	    private readonly ICompanyRepositoryAsync _companyRepository;
+	    
+	    public CreatePersonDtoValidator(ICompanyRepositoryAsync companyRepository)
+	    {
+	        _companyRepository = companyRepository;
+	        
+	        RuleFor(x => x.FirstName)
+	            .NotEmpty().WithMessage("Imię jest wymagane.")
+	            .MaximumLength(100).WithMessage("Imię nie może przekraczać 100 znaków.")
+	            .Matches(@"^[\p{L}\s\-]+$").WithMessage("Imię zawiera niedozwolone znaki.");
+	        // dodaj regułę dla LastName, maksymalnie 200 znaków, niedozwolen znaki jak w FirstName
+	        RuleFor(x => x.LastName);
+	        
+	        RuleFor(x => x.Email)
+	            .NotEmpty().WithMessage("Email jest wymagany.")
+	            .EmailAddress().WithMessage("Nieprawidłowy format adresu email.")
+	            .MaximumLength(200);
+	        // uzupełnij metodę Matches o wyrażenie regularne, które definiuje format numeru telefonu
+	        // znajdź w Internecie lub wygeneruj z AI
+	        RuleFor(x => x.Phone)
+	            .Matches(@"")
+	                .WithMessage("Nieprawidłowy format numeru telefonu.")
+	            .When(x => x.Phone is not null);
+	
+	        RuleFor(x => x.BirthDate)
+	            .LessThan(DateTime.Today.AddYears(-18))
+	                .WithMessage("Osoba musi mieć co najmniej 18 lat.")
+	            .GreaterThan(DateTime.Today.AddYears(-120))
+	                .WithMessage("Nieprawidłowa data urodzenia.")
+	            .When(x => x.BirthDate.HasValue);
+	
+	        RuleFor(x => x.Gender)
+	            .IsInEnum()
+	                .WithMessage("Nieprawidłowa wartość płci.");
+			// narazie wywala błędy, zakomentowane
+	        /* 
+	        RuleFor(x => x.EmployerId)
+	            .MustAsync(EmployerExistsAsync)
+	                .WithMessage("Wskazana firma nie istnieje.")
+	            .When(x => x.EmployerId.HasValue);
+			*/
+	        RuleFor(x => x.Address)
+	            .SetValidator(new AddressDtoValidator()!)
+	            .When(x => x.Address is not null);
+	    }
+		
+	    private async Task<bool> EmployerExistsAsync(
+	        Guid? employerId,
+	        CancellationToken ct) =>
+	        await _companyRepository.FindByIdAsync(employerId ?? Guid.Empty) is not null;
+	}
+	
