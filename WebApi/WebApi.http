@@ -1,6 +1,28 @@
 @WebApi_HostAddress = http://localhost:5191
 
-GET {{WebApi_HostAddress}}/weatherforecast/
+GET {{WebApi_HostAddress}}/api/contacts
 Accept: application/json
 
 ###
+GET {{WebApi_HostAddress}}/api/contacts/1481e171-42e4-4a26-ba01-0172c55af86c
+Accept: application/json
+
+###
+POST {{WebApi_HostAddress}}/api/contacts
+Content-Type: application/json
+
+{
+  "firstName": "Adam",
+  "lastName" : "Nowak",
+  "Email": "adam@wsei.edu.pl",
+  "phone": "48 123 456 789"
+}
+
+###
+POST {{WebApi_HostAddress}}/api/contacts
+Content-Type: application/json
+
+{
+  "firstName": "Adam",
+  "lastName" : "Nowak"
+}
