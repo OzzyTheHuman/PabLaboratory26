@@ -1,4 +1,5 @@
-﻿using AppCore.DTO;
+﻿using System.Text;
+using AppCore.DTO;
 using AppCore.Interfaces;
 using AppCore.Models;
 
@@ -40,11 +41,40 @@ public class MemoryPersonService(IContactUnitOfWork unitOfWork) : IPersonService
         return PersonDTO.FromEntity(person);
     }
 
-    public async Task<Person> UpdatePerson(PersonDTO personDto)
+    public async Task<Person> UpdatePerson(Guid id, UpdatePersonDTO personDto)
     {
-        var personEntity = PersonDTO.ToEntity(personDto, personDto.Id);
-        var person = await unitOfWork.Persons.UpdateAsync(personEntity);
+        var entity = await unitOfWork.Persons.FindByIdAsync(id);
+
+        if (entity == null)
+        {
+            throw new KeyNotFoundException($"Person with {id} ID doesnt exist.");
+        }
+        
+        entity.FirstName = personDto.FirstName ?? entity.FirstName;
+        entity.LastName = personDto.LastName ?? entity.LastName;
+        entity.Email = personDto.Email ?? entity.Email;
+        entity.Phone = personDto.Phone ?? entity.Phone;
+        entity.Position = personDto.Position ?? entity.Position;
+        entity.BirthDate = personDto.BirthDate ?? entity.BirthDate;
+        entity.Gender = personDto.Gender ?? entity.Gender;
+        entity.Status = personDto.Status ?? entity.Status;
+        
+        if (personDto.EmployerId.HasValue)
+        {
+            entity.Employer = new Company { Id = personDto.EmployerId.Value };
+        }
+
+        if (personDto.Address != null)
+        {
+            entity.Address = AddressDto.ToEntity(personDto.Address);
+        }
+        
+        // ;)
+        entity.UpdatedAt = DateTime.UtcNow;
+        
+        var person = await unitOfWork.Persons.UpdateAsync(entity);
         await unitOfWork.SaveChangesAsync();
+        
         return person;
     }
     

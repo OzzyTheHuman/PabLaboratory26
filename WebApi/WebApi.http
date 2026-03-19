@@ -1,13 +1,11 @@
 @WebApi_HostAddress = http://localhost:5191
 
+// wyświetl wszystkich
 GET {{WebApi_HostAddress}}/api/contacts
 Accept: application/json
 
 ###
-GET {{WebApi_HostAddress}}/api/contacts/1481e171-42e4-4a26-ba01-0172c55af86c
-Accept: application/json
-
-###
+// dodaj nową osobę 
 POST {{WebApi_HostAddress}}/api/contacts
 Content-Type: application/json
 
@@ -19,10 +17,26 @@ Content-Type: application/json
 }
 
 ###
+// wyświetl tylko tą jedną osobę z konkretnym id (trzeba podmienic id na akutalne!)
+GET {{WebApi_HostAddress}}/api/contacts/07d4e829-e987-4195-a2ee-337a74aab17b
+Accept: application/json
+
+
+###
+// dodaj osobę bez wymaganych właściowści -> błąd
 POST {{WebApi_HostAddress}}/api/contacts
 Content-Type: application/json
 
 {
   "firstName": "Adam",
   "lastName" : "Nowak"
+}
+
+###
+// edytuj osobę z tym konkretnym id
+PUT {{WebApi_HostAddress}}/api/contacts/07d4e829-e987-4195-a2ee-337a74aab17b
+Content-Type: application/json
+
+{
+  "firstName": "Jarosław"
 }

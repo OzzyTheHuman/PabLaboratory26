@@ -8,7 +8,7 @@ public interface IPersonService
     Task<PagedResult<PersonDTO>> FindAllPeoplePaged(int page, int size);
     Task<IEnumerable<PersonDTO>> FindPeopleFromCompany(Guid companyId);
     Task<Person> AddPerson(PersonDTO personDto);
-    Task<Person> UpdatePerson(PersonDTO personDto);
+    Task<Person> UpdatePerson(Guid id, UpdatePersonDTO personDto);
     Task<PersonDTO?> GetById(Guid personId);
     Task EditPersonProperties(PersonDTO personDto);
     Task RemoveContact(Guid contactId);
