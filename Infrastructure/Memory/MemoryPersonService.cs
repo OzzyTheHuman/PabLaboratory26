@@ -32,10 +32,12 @@ public class MemoryPersonService(IContactUnitOfWork unitOfWork) : IPersonService
         return personEntity;
     }
 
-    public Task<PersonDTO> GetById(Guid personId)
+    public async Task<PersonDTO?> GetById(Guid personId)
     {
-        var employees = unitOfWork.Persons.GetEmployeesByCompanyIdAsync(personId);
-        // nie skonczone
+        var person = await unitOfWork.Persons.FindByIdAsync(personId);
+        if (person == null)
+            return null;
+        return PersonDTO.FromEntity(person);
     }
 
     public async Task<Person> UpdatePerson(PersonDTO personDto)
