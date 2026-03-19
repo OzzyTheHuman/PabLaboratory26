@@ -9,7 +9,7 @@ public interface IPersonService
     Task<IEnumerable<PersonDTO>> FindPeopleFromCompany(Guid companyId);
     Task<Person> AddPerson(PersonDTO personDto);
     Task<Person> UpdatePerson(PersonDTO personDto);
-    Task<PersonDTO> GetById(Guid personId);
+    Task<PersonDTO?> GetById(Guid personId);
     Task EditPersonProperties(PersonDTO personDto);
     Task RemoveContact(Guid contactId);
     Task AddNoteToContact(Guid contactId, Note note);
