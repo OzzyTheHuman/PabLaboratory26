@@ -1,4 +1,5 @@
 using AppCore.Interfaces;
+using AppCore.Module;
 using Infrastructure.Memory;
 
 namespace WebApi;
@@ -14,6 +15,9 @@ public class Program
         // Add services to the container.
         builder.Services.AddAuthorization();
         
+        // moduł Contacts z walidatorami
+        builder.Services.AddContactsModule(builder.Configuration);
+        
         //kontener tworzy instancje abysmy nie musieli tego robic
         //builder.Services.AddSingleton<ICustomerServiceOLD, MemoryCustomerServiceOld>();
         builder.Services.AddSingleton<ICompanyRepositoryAsync, MemoryCompanyRepository>();
@@ -23,11 +27,12 @@ public class Program
         builder.Services.AddSingleton<IPersonRepositoryAsync, MemoryPersonRepository>();
         builder.Services.AddSingleton<IPersonService, MemoryPersonService>();
         
+        
         // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
         builder.Services.AddOpenApi();
 
         var app = builder.Build();
-
+    
         // Configure the HTTP request pipeline.
         if (app.Environment.IsDevelopment())
         {

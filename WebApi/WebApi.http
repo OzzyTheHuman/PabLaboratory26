@@ -1,6 +1,42 @@
 @WebApi_HostAddress = http://localhost:5191
 
-GET {{WebApi_HostAddress}}/weatherforecast/
+// wyświetl wszystkich
+GET {{WebApi_HostAddress}}/api/contacts
 Accept: application/json
 
 ###
+// dodaj nową osobę 
+POST {{WebApi_HostAddress}}/api/contacts
+Content-Type: application/json
+
+{
+  "firstName": "Adam",
+  "lastName" : "Nowak",
+  "Email": "adam@wsei.edu.pl",
+  "phone": "48 123 456 789"
+}
+
+###
+// wyświetl tylko tą jedną osobę z konkretnym id (trzeba podmienic id na akutalne!)
+GET {{WebApi_HostAddress}}/api/contacts/07d4e829-e987-4195-a2ee-337a74aab17b
+Accept: application/json
+
+
+###
+// dodaj osobę bez wymaganych właściowści -> błąd
+POST {{WebApi_HostAddress}}/api/contacts
+Content-Type: application/json
+
+{
+  "firstName": "Adam",
+  "lastName" : "Nowak"
+}
+
+###
+// edytuj osobę z tym konkretnym id
+PUT {{WebApi_HostAddress}}/api/contacts/07d4e829-e987-4195-a2ee-337a74aab17b
+Content-Type: application/json
+
+{
+  "firstName": "Jarosław"
+}

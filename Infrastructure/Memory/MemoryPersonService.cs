@@ -1,4 +1,5 @@
-﻿using AppCore.DTO;
+﻿using System.Text;
+using AppCore.DTO;
 using AppCore.Interfaces;
 using AppCore.Models;
 
@@ -9,36 +10,77 @@ public class MemoryPersonService(IContactUnitOfWork unitOfWork) : IPersonService
     public async Task<PagedResult<PersonDTO>> FindAllPeoplePaged(int page, int size)
     {
         var peoplePage = await unitOfWork.Persons.FindPagedAsync(page, size);
-        
         var dtos = peoplePage.Items.Select(p => PersonDTO.FromEntity(p)).ToList();
-       
+        
         return new PagedResult<PersonDTO>(dtos, peoplePage.TotalCount, peoplePage.Page, peoplePage.PageSize);
     }
 
     public async Task<IEnumerable<PersonDTO>> FindPeopleFromCompany(Guid companyId)
     {
-        var empolyees = await unitOfWork.Persons.GetEmployeesByCompanyIdAsync(companyId);
-        
-        var dtos = empolyees.Select(p => PersonDTO.FromEntity(p));
+        var employees = await unitOfWork.Persons.GetEmployeesByCompanyIdAsync(companyId);
+        var dtos = employees.Select(p => PersonDTO.FromEntity(p));
         
         return dtos;
     }
 
-    public async Task CreatePersonFromDto(PersonDTO personDto)
+    public async Task<Person> AddPerson(PersonDTO personDto)
     {
         var newId = Guid.NewGuid();
-
         var personEntity = PersonDTO.ToEntity(personDto, newId);
-
         await unitOfWork.Persons.AddAsync(personEntity);
-
         await unitOfWork.SaveChangesAsync();
+        
+        return personEntity;
     }
 
+    public async Task<PersonDTO?> GetById(Guid personId)
+    {
+        var person = await unitOfWork.Persons.FindByIdAsync(personId);
+        if (person == null)
+            return null;
+        return PersonDTO.FromEntity(person);
+    }
+
+    public async Task<Person> UpdatePerson(Guid id, UpdatePersonDTO personDto)
+    {
+        var entity = await unitOfWork.Persons.FindByIdAsync(id);
+
+        if (entity == null)
+        {
+            throw new KeyNotFoundException($"Person with {id} ID doesnt exist.");
+        }
+        
+        entity.FirstName = personDto.FirstName ?? entity.FirstName;
+        entity.LastName = personDto.LastName ?? entity.LastName;
+        entity.Email = personDto.Email ?? entity.Email;
+        entity.Phone = personDto.Phone ?? entity.Phone;
+        entity.Position = personDto.Position ?? entity.Position;
+        entity.BirthDate = personDto.BirthDate ?? entity.BirthDate;
+        entity.Gender = personDto.Gender ?? entity.Gender;
+        entity.Status = personDto.Status ?? entity.Status;
+        
+        if (personDto.EmployerId.HasValue)
+        {
+            entity.Employer = new Company { Id = personDto.EmployerId.Value };
+        }
+
+        if (personDto.Address != null)
+        {
+            entity.Address = AddressDto.ToEntity(personDto.Address);
+        }
+        
+        // ;)
+        entity.UpdatedAt = DateTime.UtcNow;
+        
+        var person = await unitOfWork.Persons.UpdateAsync(entity);
+        await unitOfWork.SaveChangesAsync();
+        
+        return person;
+    }
+    
     public async Task EditPersonProperties(PersonDTO personDto)
     {
         var personEntity = PersonDTO.ToEntity(personDto, personDto.Id);
-        
         await unitOfWork.Persons.UpdateAsync(personEntity);
     }
 

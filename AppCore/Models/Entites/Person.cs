@@ -1,3 +1,4 @@
+using AppCore.DTO;
 using AppCore.Models.Enums;
 
 namespace AppCore.Models;
@@ -16,3 +17,16 @@ public class Person : Contact
     public override string GetDisplayName() 
         => $"{FirstName} {LastName}".Trim();
 }
+
+public record UpdatePersonDTO(
+    string? FirstName,
+    string? LastName,
+    string? Email,
+    string? Phone,
+    string? Position,
+    DateTime? BirthDate,
+    Gender? Gender,
+    Guid? EmployerId,
+    AddressDto? Address,
+    ContactStatus? Status
+);
