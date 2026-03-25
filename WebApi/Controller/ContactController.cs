@@ -18,7 +18,7 @@ public class ContactsController(IPersonService service) : ControllerBase
     [HttpGet("{id:guid}")]
     public async Task<IActionResult> GetPerson(Guid id)
     {
-        var dto = await service.GetById(id);
+        var dto = await service.GetPersonById(id);
         if (dto is null)
         {
             return NotFound();
@@ -36,7 +36,7 @@ public class ContactsController(IPersonService service) : ControllerBase
     [HttpPut("{id:guid}")]
     public async Task<IActionResult> EditPerson(Guid id, UpdatePersonDTO incomingDto)
     {
-        var dto = await service.GetById(id);
+        var dto = await service.GetPersonById(id);
         if (dto is null)
         {
             return NotFound();

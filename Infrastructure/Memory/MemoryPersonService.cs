@@ -32,8 +32,8 @@ public class MemoryPersonService(IContactUnitOfWork unitOfWork) : IPersonService
         
         return personEntity;
     }
-
-    public async Task<PersonDTO?> GetById(Guid personId)
+    // Lab5.1 - nazywa sie to w instrukcji GetPerson, bylo to implementowane pod inną nazwą w Lab4.3 (GetById)
+    public async Task<PersonDTO?> GetPersonById(Guid personId)
     {
         var person = await unitOfWork.Persons.FindByIdAsync(personId);
         if (person == null)
@@ -107,5 +107,26 @@ public class MemoryPersonService(IContactUnitOfWork unitOfWork) : IPersonService
     public async Task RemoveTagFromContactAsync(Guid contactId, Guid tagId)
     {
         await unitOfWork.Contacts.RemoveTagFromContactAsync(contactId, tagId);
+    }
+
+    public Task<Note> AddNoteToPerson(Guid personId, CreateNoteDto noteDto)
+    {
+        var entity = unitOfWork.Persons.FindByIdAsync(personId);
+        
+        if (entity == null)
+        {
+            throw new KeyNotFoundException($"Person with {personId} ID doesnt exist.");
+        }
+        
+        if (entity.Result.Notes == null)
+        {
+            var list = new List<>()
+        }
+        
+    }
+
+    public Task<PersonDTO> GetPerson(Guid personId)
+    {
+        return GetPersonById(personId);
     }
 }
