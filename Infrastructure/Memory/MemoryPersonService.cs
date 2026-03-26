@@ -109,20 +109,42 @@ public class MemoryPersonService(IContactUnitOfWork unitOfWork) : IPersonService
         await unitOfWork.Contacts.RemoveTagFromContactAsync(contactId, tagId);
     }
 
-    public Task<Note> AddNoteToPerson(Guid personId, CreateNoteDto noteDto)
+    public async Task<Note> AddNoteToPerson(Guid personId, NoteDto noteDto)
     {
-        var entity = unitOfWork.Persons.FindByIdAsync(personId);
+        var person = await unitOfWork.Persons.FindByIdAsync(personId);
         
-        if (entity == null)
+        if (person == null)
         {
             throw new KeyNotFoundException($"Person with {personId} ID doesnt exist.");
         }
         
-        if (entity.Result.Notes == null)
+        if (person.Notes == null)
         {
-            var list = new List<>()
+            person.Notes = new List<Note>();
+        }
+        var note = NoteDto.ToEntity(noteDto);
+        person.Notes.Add(note);
+        
+        if (note == null)
+        {
+            throw new ArgumentException("Error mapping note. Wrong / empty data.");
         }
         
+        // Jeśli przyszło puste ID z formularza tworzymy nowe
+        if (note.Id == Guid.Empty)
+        {
+            note.Id = Guid.NewGuid();
+        }
+        
+        if (note.CreatedAt == default)
+        {
+            note.CreatedAt = DateTime.UtcNow;
+        }
+        
+        await unitOfWork.Persons.UpdateAsync(person);
+        await unitOfWork.SaveChangesAsync();
+
+        return note;
     }
 
     public Task<PersonDTO> GetPerson(Guid personId)
