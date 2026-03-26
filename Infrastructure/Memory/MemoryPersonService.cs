@@ -32,7 +32,7 @@ public class MemoryPersonService(IContactUnitOfWork unitOfWork) : IPersonService
         
         return personEntity;
     }
-    // Lab5.1 - nazywa sie to w instrukcji GetPerson, bylo to implementowane pod inną nazwą w Lab4.3 (GetById)
+    // Lab5.1 - nazywa się to w instrukcji GetPerson, bylo to implementowane pod inną nazwą w Lab4.3 (GetById)
     public async Task<PersonDTO?> GetPersonById(Guid personId)
     {
         var person = await unitOfWork.Persons.FindByIdAsync(personId);
@@ -109,7 +109,7 @@ public class MemoryPersonService(IContactUnitOfWork unitOfWork) : IPersonService
         await unitOfWork.Contacts.RemoveTagFromContactAsync(contactId, tagId);
     }
 
-    public async Task<Note> AddNoteToPerson(Guid personId, NoteDto noteDto)
+    public async Task<Note> AddNoteToPerson(Guid personId, CreateNoteDto noteDto)
     {
         var person = await unitOfWork.Persons.FindByIdAsync(personId);
         
@@ -117,30 +117,16 @@ public class MemoryPersonService(IContactUnitOfWork unitOfWork) : IPersonService
         {
             throw new KeyNotFoundException($"Person with {personId} ID doesnt exist.");
         }
-        
-        if (person.Notes == null)
+
+        var note = new Note
         {
-            person.Notes = new List<Note>();
-        }
-        var note = NoteDto.ToEntity(noteDto);
+            Id = Guid.NewGuid(),
+            Content = noteDto.Content,
+            CreatedBy = noteDto.CreatedBy,
+            CreatedAt = DateTime.UtcNow
+        };
+
         person.Notes.Add(note);
-        
-        if (note == null)
-        {
-            throw new ArgumentException("Error mapping note. Wrong / empty data.");
-        }
-        
-        // Jeśli przyszło puste ID z formularza tworzymy nowe
-        if (note.Id == Guid.Empty)
-        {
-            note.Id = Guid.NewGuid();
-        }
-        
-        if (note.CreatedAt == default)
-        {
-            note.CreatedAt = DateTime.UtcNow;
-        }
-        
         await unitOfWork.Persons.UpdateAsync(person);
         await unitOfWork.SaveChangesAsync();
 

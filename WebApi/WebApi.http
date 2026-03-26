@@ -40,3 +40,18 @@ Content-Type: application/json
 {
   "firstName": "Grzegorz"
 }
+
+###
+POST {{WebApi_HostAddress}}/api/contacts/6a09286f-9bc4-48ca-b3c1-17f085d523b4/notes
+Content-Type: application/json
+
+{
+  "content": "New note",
+  "createdBy": "system"
+}
+
+###
+GET {{WebApi_HostAddress}}/api/contacts/6a09286f-9bc4-48ca-b3c1-17f085d523b4/notes
+Content-Type: application/json
+
+###

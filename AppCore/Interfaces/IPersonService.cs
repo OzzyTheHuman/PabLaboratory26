@@ -17,6 +17,6 @@ public interface IPersonService
     Task RemoveNoteFromContact(Guid contactId, Note note);
     Task AddTagToContactAsync(Guid contactId, Guid tagId);
     Task RemoveTagFromContactAsync(Guid contactId, Guid tagId);
-    Task<Note> AddNoteToPerson(Guid personId, NoteDto noteDto);
+    Task<Note> AddNoteToPerson(Guid personId, CreateNoteDto noteDto);
     Task<PersonDTO> GetPerson(Guid personId);
 }
