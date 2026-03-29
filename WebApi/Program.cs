@@ -9,7 +9,11 @@ public class Program
     public static void Main(string[] args)
     {
         var builder = WebApplication.CreateBuilder(args);
-
+        
+        // Exception handler
+        builder.Services.AddExceptionHandler<ProblemDetailsExceptionHandler>();
+        builder.Services.AddProblemDetails();
+        
         builder.Services.AddControllers(); 
         
         // Add services to the container.
@@ -32,7 +36,11 @@ public class Program
         builder.Services.AddOpenApi();
 
         var app = builder.Build();
-    
+        
+        // Exception handler
+        app.UseExceptionHandler();
+        app.MapControllers();
+        
         // Configure the HTTP request pipeline.
         if (app.Environment.IsDevelopment())
         {
@@ -42,13 +50,6 @@ public class Program
         app.UseHttpsRedirection();
         app.UseAuthorization();
         app.MapControllers();
-        /*
-        app.MapGet("/api/customers", (ICustomerServiceOLD serviceOld ,HttpContext httpContext) =>
-            {
-                return serviceOld.GetCustomers();
-            })
-            .WithName("GetCustomers");
-        */
         app.Run();
     }
 }
