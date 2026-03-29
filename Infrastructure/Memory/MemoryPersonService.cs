@@ -1,5 +1,6 @@
 ﻿using System.Text;
 using AppCore.DTO;
+using AppCore.Exceptions;
 using AppCore.Interfaces;
 using AppCore.Models;
 
@@ -47,7 +48,7 @@ public class MemoryPersonService(IContactUnitOfWork unitOfWork) : IPersonService
 
         if (entity == null)
         {
-            throw new KeyNotFoundException($"Person with {id} ID doesnt exist.");
+            throw new ContactNotFoundException($"Person with {id} ID doesnt exist.");
         }
         
         entity.FirstName = personDto.FirstName ?? entity.FirstName;
@@ -115,7 +116,7 @@ public class MemoryPersonService(IContactUnitOfWork unitOfWork) : IPersonService
         
         if (person == null)
         {
-            throw new KeyNotFoundException($"Person with {personId} ID doesnt exist.");
+            throw new ContactNotFoundException($"Person with {personId} ID doesnt exist.");
         }
 
         var note = new Note
