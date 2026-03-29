@@ -95,9 +95,28 @@ public class MemoryPersonService(IContactUnitOfWork unitOfWork) : IPersonService
         await unitOfWork.Contacts.AddNoteToContactAsync(contactId, note);
     }
 
-    public async Task RemoveNoteFromContact(Guid contactId, Note note)
+    public async Task RemoveNoteFromContact(Guid contactId, Guid noteId)
     {
-        await unitOfWork.Contacts.RemoveNoteFromContactAsync(contactId, note);
+        var person = await unitOfWork.Persons.FindByIdAsync(contactId);
+
+        if (person == null)
+        {
+            throw new ContactNotFoundException($"Person with {contactId} ID doesnt exist.");
+        }
+
+        if (person.Notes != null)
+        {
+            var noteToRemove = person.Notes.FirstOrDefault(n => n.Id == noteId);
+            
+            if (noteToRemove != null)
+            {
+                person.Notes.Remove(noteToRemove);
+
+                await unitOfWork.Persons.UpdateAsync(person);
+                await unitOfWork.SaveChangesAsync();
+            }
+            // jeśli noteToRemove jest null, to nic nie robimy
+        }
     }
 
     public async Task AddTagToContactAsync(Guid contactId, Guid tagId)

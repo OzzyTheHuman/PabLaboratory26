@@ -22,7 +22,7 @@ public record PersonDTO : ContactBaseDto
         CreatedAt = person.CreatedAt,
         Address = AddressDto.FromEntity(person.Address),
         Tags = person.Tags?.Select(t => $"{t.Name};{t.Color}").ToList() ?? new List<string>(),
-        Notes = person.Notes?.Select(n => $"{n.Content};{n.CreatedAt};{n.CreatedBy}").ToList() ?? new List<string>(),
+        Notes = person.Notes?.Select(n => $"{n.Content} ; {n.CreatedAt} ; {n.CreatedBy} ; {n.Id}").ToList() ?? new List<string>(),
         FirstName = person.FirstName,
         LastName = person.LastName,
         Position = person.Position,

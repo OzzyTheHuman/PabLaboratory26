@@ -59,6 +59,16 @@ public class ContactsController(IPersonService service) : ControllerBase
             note);
     }
 
+    [HttpDelete("{contactId:guid}/notes/{noteId:guid}")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> RemoveNote([FromRoute] Guid contactId, [FromRoute] Guid noteId)
+    {
+        await service.RemoveNoteFromContact(contactId, noteId);
+        // return NoContent(); <- to tez jest okej 
+        return Ok(new { success = true, message = "Note removed." });
+    }
+    
     [HttpGet("{contactId:guid}/notes")]
     [ProducesResponseType(typeof(IEnumerable<NoteDto>), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
