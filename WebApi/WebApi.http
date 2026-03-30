@@ -18,7 +18,7 @@ Content-Type: application/json
 
 ###
 // wyświetl tylko tą jedną osobę z konkretnym id (trzeba podmienic id na akutalne!)
-GET {{WebApi_HostAddress}}/api/contacts/07d4e829-e987-4195-a2ee-337a74aab17b
+GET {{WebApi_HostAddress}}/api/contacts/fff0ab51-dd74-4380-9df4-93beec50cf70
 Accept: application/json
 
 
@@ -34,9 +34,28 @@ Content-Type: application/json
 
 ###
 // edytuj osobę z tym konkretnym id
-PUT {{WebApi_HostAddress}}/api/contacts/07d4e829-e987-4195-a2ee-337a74aab17b
+PUT {{WebApi_HostAddress}}/api/contacts/fff0ab51-dd74-4380-9df4-93beec50cf70
 Content-Type: application/json
 
 {
-  "firstName": "Jarosław"
+  "firstName": "Grzegorz"
 }
+
+###
+// dodaj notatkę do konkretnego kontaktu (gdy go nie ma, obsłuży się wyjątek)
+POST {{WebApi_HostAddress}}/api/contacts/5239303e-6a75-44b6-ad9b-776e9eb06d11/notes
+Content-Type: application/json
+
+{
+  "content": "New note",
+  "createdBy": "system"
+}
+
+###
+// wyświetl notatki konkretnego kontaktu
+GET {{WebApi_HostAddress}}/api/contacts/5239303e-6a75-44b6-ad9b-776e9eb06d11/notes
+Content-Type: application/json
+
+###
+// usuwanie notatki DELETE /api/contacts/{id_osoby}/notes/{id_notatki}
+DELETE {{WebApi_HostAddress}}/api/contacts/5239303e-6a75-44b6-ad9b-776e9eb06d11/notes/3832bad7-b34a-4d7b-b8bd-174b0be85295

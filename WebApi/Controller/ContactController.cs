@@ -18,7 +18,7 @@ public class ContactsController(IPersonService service) : ControllerBase
     [HttpGet("{id:guid}")]
     public async Task<IActionResult> GetPerson(Guid id)
     {
-        var dto = await service.GetById(id);
+        var dto = await service.GetPersonById(id);
         if (dto is null)
         {
             return NotFound();
@@ -36,7 +36,7 @@ public class ContactsController(IPersonService service) : ControllerBase
     [HttpPut("{id:guid}")]
     public async Task<IActionResult> EditPerson(Guid id, UpdatePersonDTO incomingDto)
     {
-        var dto = await service.GetById(id);
+        var dto = await service.GetPersonById(id);
         if (dto is null)
         {
             return NotFound();
@@ -44,5 +44,37 @@ public class ContactsController(IPersonService service) : ControllerBase
         
         var result = await service.UpdatePerson(id, incomingDto);
         return Ok(result);
+    }
+
+    [HttpPost("{contactId:guid}/notes")]
+    [ProducesResponseType(typeof(NoteDto), StatusCodes.Status201Created)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> AddNote([FromRoute] Guid contactId, [FromBody] CreateNoteDto dto)
+    {
+        var note = await service.AddNoteToPerson(contactId, dto);
+        return CreatedAtAction(
+            nameof(GetNotes),
+            new { contactId },
+            note);
+    }
+
+    [HttpDelete("{contactId:guid}/notes/{noteId:guid}")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> RemoveNote([FromRoute] Guid contactId, [FromRoute] Guid noteId)
+    {
+        await service.RemoveNoteFromContact(contactId, noteId);
+        // return NoContent(); <- to tez jest okej 
+        return Ok(new { success = true, message = "Note removed." });
+    }
+    
+    [HttpGet("{contactId:guid}/notes")]
+    [ProducesResponseType(typeof(IEnumerable<NoteDto>), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> GetNotes([FromRoute] Guid contactId)
+    {
+        var person = await service.GetPerson(contactId);
+        return Ok(person.Notes);
     }
 }

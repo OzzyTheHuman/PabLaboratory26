@@ -1,5 +1,6 @@
 ﻿using System.Text;
 using AppCore.DTO;
+using AppCore.Exceptions;
 using AppCore.Interfaces;
 using AppCore.Models;
 
@@ -32,8 +33,8 @@ public class MemoryPersonService(IContactUnitOfWork unitOfWork) : IPersonService
         
         return personEntity;
     }
-
-    public async Task<PersonDTO?> GetById(Guid personId)
+    // Lab5.1 - nazywa się to w instrukcji GetPerson, bylo to implementowane pod inną nazwą w Lab4.3 (GetById)
+    public async Task<PersonDTO?> GetPersonById(Guid personId)
     {
         var person = await unitOfWork.Persons.FindByIdAsync(personId);
         if (person == null)
@@ -47,7 +48,7 @@ public class MemoryPersonService(IContactUnitOfWork unitOfWork) : IPersonService
 
         if (entity == null)
         {
-            throw new KeyNotFoundException($"Person with {id} ID doesnt exist.");
+            throw new ContactNotFoundException($"Person with {id} ID doesnt exist.");
         }
         
         entity.FirstName = personDto.FirstName ?? entity.FirstName;
@@ -94,9 +95,28 @@ public class MemoryPersonService(IContactUnitOfWork unitOfWork) : IPersonService
         await unitOfWork.Contacts.AddNoteToContactAsync(contactId, note);
     }
 
-    public async Task RemoveNoteFromContact(Guid contactId, Note note)
+    public async Task RemoveNoteFromContact(Guid contactId, Guid noteId)
     {
-        await unitOfWork.Contacts.RemoveNoteFromContactAsync(contactId, note);
+        var person = await unitOfWork.Persons.FindByIdAsync(contactId);
+
+        if (person == null)
+        {
+            throw new ContactNotFoundException($"Person with {contactId} ID doesnt exist.");
+        }
+
+        if (person.Notes != null)
+        {
+            var noteToRemove = person.Notes.FirstOrDefault(n => n.Id == noteId);
+            
+            if (noteToRemove != null)
+            {
+                person.Notes.Remove(noteToRemove);
+
+                await unitOfWork.Persons.UpdateAsync(person);
+                await unitOfWork.SaveChangesAsync();
+            }
+            // jeśli noteToRemove jest null, to nic nie robimy
+        }
     }
 
     public async Task AddTagToContactAsync(Guid contactId, Guid tagId)
@@ -107,5 +127,34 @@ public class MemoryPersonService(IContactUnitOfWork unitOfWork) : IPersonService
     public async Task RemoveTagFromContactAsync(Guid contactId, Guid tagId)
     {
         await unitOfWork.Contacts.RemoveTagFromContactAsync(contactId, tagId);
+    }
+
+    public async Task<Note> AddNoteToPerson(Guid personId, CreateNoteDto noteDto)
+    {
+        var person = await unitOfWork.Persons.FindByIdAsync(personId);
+        
+        if (person == null)
+        {
+            throw new ContactNotFoundException($"Person with {personId} ID doesnt exist.");
+        }
+
+        var note = new Note
+        {
+            Id = Guid.NewGuid(),
+            Content = noteDto.Content,
+            CreatedBy = noteDto.CreatedBy,
+            CreatedAt = DateTime.UtcNow
+        };
+
+        person.Notes.Add(note);
+        await unitOfWork.Persons.UpdateAsync(person);
+        await unitOfWork.SaveChangesAsync();
+
+        return note;
+    }
+
+    public Task<PersonDTO> GetPerson(Guid personId)
+    {
+        return GetPersonById(personId);
     }
 }

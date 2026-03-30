@@ -1,4 +1,5 @@
 ﻿using AppCore.DTO;
+using AppCore.Exceptions;
 using AppCore.Interfaces;
 using AppCore.Models;
 
@@ -81,7 +82,8 @@ public class MemoryContactRepository : MemoryGenericRepository<Contact>, IContac
         }
         else
         {
-            throw new KeyNotFoundException($"Add note to contact operation error. Contact with {contactId} ID wasnt found.");
+            throw new ContactNotFoundException($"Add note to the contact operation error. Contact with {contactId} ID wasnt found.");
+            // throw new KeyNotFoundException($"Add note to contact operation error. Contact with {contactId} ID wasnt found.");
         }
 
         return Task.CompletedTask;
@@ -103,7 +105,8 @@ public class MemoryContactRepository : MemoryGenericRepository<Contact>, IContac
         }
         else
         {
-            throw new KeyNotFoundException($"Remove note from contact operation error. Contact with {contactId} ID wasnt found or note with {note.Id} ID wasnt found.");
+            throw new ContactNotFoundException($"Remove note from the contact operation error. Contact with {contactId} ID wasnt found.");
+            // throw new KeyNotFoundException($"Remove note from contact operation error. Contact with {contactId} ID wasnt found or note with {note.Id} ID wasnt found.");
         }
 
         return Task.CompletedTask;
@@ -125,7 +128,8 @@ public class MemoryContactRepository : MemoryGenericRepository<Contact>, IContac
         }
         else
         {
-            throw new KeyNotFoundException($"Remove tag from contact operation error. Contact with {contactId} ID wasnt found or tag with {tagId} already exist.");
+            throw new ContactNotFoundException($"Add tag from the contact operation error. Contact with {contactId} ID wasnt found.");
+            // throw new KeyNotFoundException($"Add tag from contact operation error. Contact with {contactId} ID wasnt found or tag with {tagId} already exist.");
         }
 
         return Task.CompletedTask;
@@ -148,7 +152,8 @@ public class MemoryContactRepository : MemoryGenericRepository<Contact>, IContac
         }
         else
         {
-            throw new KeyNotFoundException($"Remove tag from contact operation error. Contact with {contactId} ID wasnt found or tag with {tagId} isnt bound.");
+            throw new ContactNotFoundException($"Remove tag from the contact operation error. Contact with {contactId} ID wasnt found.");
+            // throw new KeyNotFoundException($"Remove tag from contact operation error. Contact with {contactId} ID wasnt found or tag with {tagId} isnt bound.");
         }
 
         return Task.CompletedTask;
