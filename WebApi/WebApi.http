@@ -43,7 +43,7 @@ Content-Type: application/json
 
 ###
 // dodaj notatkę do konkretnego kontaktu (gdy go nie ma, obsłuży się wyjątek)
-POST {{WebApi_HostAddress}}/api/contacts/5239303e-6a75-44b6-ad9b-776e9eb06d11/notes
+POST {{WebApi_HostAddress}}/api/contacts/03ba4e80-ab3b-4d45-a0b9-7158778db68e/notes
 Content-Type: application/json
 
 {
@@ -53,9 +53,9 @@ Content-Type: application/json
 
 ###
 // wyświetl notatki konkretnego kontaktu
-GET {{WebApi_HostAddress}}/api/contacts/5239303e-6a75-44b6-ad9b-776e9eb06d11/notes
+GET {{WebApi_HostAddress}}/api/contacts/03ba4e80-ab3b-4d45-a0b9-7158778db68e/notes
 Content-Type: application/json
 
 ###
 // usuwanie notatki DELETE /api/contacts/{id_osoby}/notes/{id_notatki}
-DELETE {{WebApi_HostAddress}}/api/contacts/5239303e-6a75-44b6-ad9b-776e9eb06d11/notes/3832bad7-b34a-4d7b-b8bd-174b0be85295
+DELETE {{WebApi_HostAddress}}/api/contacts/03ba4e80-ab3b-4d45-a0b9-7158778db68e/notes/03ba4e80-ab3b-4d45-a0b9-7158778db68e

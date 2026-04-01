@@ -75,6 +75,12 @@ public class ContactsController(IPersonService service) : ControllerBase
     public async Task<IActionResult> GetNotes([FromRoute] Guid contactId)
     {
         var person = await service.GetPerson(contactId);
+
+        if (person == null)
+        {
+            return NotFound();
+        }
+        
         return Ok(person.Notes);
     }
 }
