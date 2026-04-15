@@ -3,6 +3,7 @@ using AppCore.Interfaces;
 using AppCore.Models;
 using AppCore.Models.Enums;
 using Infrastructure.EntityFramework.Context;
+using Microsoft.EntityFrameworkCore;
 
 namespace Infrastructure.EntityFramework.Repositories;
 
@@ -10,38 +11,21 @@ public class EfOrganizationRepository(ContactsDbContext context) :
     EfGenericRepository<Organization>(context.Organizations),
     IOrganizationRepositoryAsync
 {
-    public Task<Organization?> FindByIdAsync(Guid id)
+    
+    public async Task<IEnumerable<Organization>> GetOrganizationsByTypeAsync(OrganizationType type)
     {
-        throw new NotImplementedException();
+        return await context.Organizations
+            .AsNoTracking()
+            .Where(o => o.Type == type)
+            .ToListAsync();
     }
 
-    public Task<IEnumerable<Organization>> FindAllAsync()
+    public async Task<IEnumerable<Person>> GetPeopleFromOrganizationByIdAsync(Guid organizationId)
     {
-        throw new NotImplementedException();
-    }
-
-    public Task<PagedResult<Organization>> FindPagedAsync(int page, int pageSize)
-    {
-        throw new NotImplementedException();
-    }
-
-    public Task<Organization> AddAsync(Organization entity)
-    {
-        throw new NotImplementedException();
-    }
-
-    public Task<Organization> UpdateAsync(Organization entity)
-    {
-        throw new NotImplementedException();
-    }
-
-    public Task<IEnumerable<Organization>> GetOrganizationsByTypeAsync(OrganizationType type)
-    {
-        throw new NotImplementedException();
-    }
-
-    public Task<IEnumerable<Person>> GetPeopleFromOrganizationByIdAsync(Guid organizationId)
-    {
-        throw new NotImplementedException();
+        // SELECT * FROM Persons WHERE OrganizationId = @id
+        return await context.People
+            .AsNoTracking()
+            .Where(p => p.Organization != null && p.Organization.Id == organizationId)
+            .ToListAsync();
     }
 }

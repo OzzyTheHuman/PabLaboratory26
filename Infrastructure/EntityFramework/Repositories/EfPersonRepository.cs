@@ -2,6 +2,7 @@
 using AppCore.Interfaces;
 using AppCore.Models;
 using Infrastructure.EntityFramework.Context;
+using Microsoft.EntityFrameworkCore;
 
 namespace Infrastructure.EntityFramework.Repositories;
 
@@ -9,38 +10,19 @@ public class EfPersonRepository(ContactsDbContext context) :
     EfGenericRepository<Person>(context.People),
     IPersonRepositoryAsync
 {
-    public Task<Person?> FindByIdAsync(Guid id)
+    public async Task<IEnumerable<Person>> GetEmployeesByCompanyIdAsync(Guid companyId)
     {
-        throw new NotImplementedException();
+        return await context.People
+            .AsNoTracking() // wyłącza system śledzenia zmian (Change Tracker) dla pozyskanych obiektów
+            .Where(p => p.Employer != null && p.Employer.Id == companyId)
+            .ToListAsync();
     }
 
-    public Task<IEnumerable<Person>> FindAllAsync()
+    public async Task<IEnumerable<Person>> GetMembersByOrganizationIdAsync(Guid organizationId)
     {
-        throw new NotImplementedException();
-    }
-
-    public Task<PagedResult<Person>> FindPagedAsync(int page, int pageSize)
-    {
-        throw new NotImplementedException();
-    }
-
-    public Task<Person> AddAsync(Person entity)
-    {
-        throw new NotImplementedException();
-    }
-
-    public Task<Person> UpdateAsync(Person entity)
-    {
-        throw new NotImplementedException();
-    }
-
-    public Task<IEnumerable<Person>> GetEmployeesByCompanyIdAsync(Guid companyId)
-    {
-        throw new NotImplementedException();
-    }
-
-    public Task<IEnumerable<Person>> GetMembersByOrganizationIdAsync(Guid organizationId)
-    {
-        throw new NotImplementedException();
+        return await context.People
+            .AsNoTracking()
+            .Where(p => p.Organization != null && p.Organization.Id == organizationId)
+            .ToListAsync();
     }
 }
