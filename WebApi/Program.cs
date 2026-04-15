@@ -2,6 +2,8 @@ using AppCore.Interfaces;
 using AppCore.Module;
 using AppCore.Services;
 using Infrastructure.Memory;
+using Infrastructure;
+
 
 namespace WebApi;
 
@@ -24,6 +26,10 @@ public class Program
         builder.Services.AddContactsModule(builder.Configuration);
         
         //kontener tworzy instancje abysmy nie musieli tego robic
+        builder.Services.AddContactsEfModule(builder.Configuration);
+        // builder.Services.AddContactsMemoryModule();  albo Ef albo Memory
+        
+        /*
         //builder.Services.AddSingleton<ICustomerServiceOLD, MemoryCustomerServiceOld>();
         builder.Services.AddSingleton<ICompanyRepositoryAsync, MemoryCompanyRepository>();
         builder.Services.AddSingleton<IContactRepositoryAsync, MemoryContactRepository>();
@@ -31,6 +37,7 @@ public class Program
         builder.Services.AddSingleton<IOrganizationRepositoryAsync, MemoryOrganizationRepository>();
         builder.Services.AddSingleton<IPersonRepositoryAsync, MemoryPersonRepository>();
         builder.Services.AddSingleton<IPersonService, PersonService>();
+        */
         
         
         // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
@@ -40,7 +47,6 @@ public class Program
         
         // Exception handler
         app.UseExceptionHandler();
-        app.MapControllers();
         
         // Configure the HTTP request pipeline.
         if (app.Environment.IsDevelopment())
