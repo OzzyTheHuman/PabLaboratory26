@@ -1,5 +1,6 @@
 using AppCore.Interfaces;
 using AppCore.Module;
+using AppCore.Services;
 using Infrastructure.Memory;
 
 namespace WebApi;
@@ -29,7 +30,7 @@ public class Program
         builder.Services.AddSingleton<IContactUnitOfWork, MemoryContactUnitOfWork>();
         builder.Services.AddSingleton<IOrganizationRepositoryAsync, MemoryOrganizationRepository>();
         builder.Services.AddSingleton<IPersonRepositoryAsync, MemoryPersonRepository>();
-        builder.Services.AddSingleton<IPersonService, MemoryPersonService>();
+        builder.Services.AddSingleton<IPersonService, PersonService>();
         
         
         // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
