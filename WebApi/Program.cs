@@ -27,6 +27,7 @@ public class Program
         
         //kontener tworzy instancje abysmy nie musieli tego robic
         builder.Services.AddContactsEfModule(builder.Configuration);
+        
         // builder.Services.AddContactsMemoryModule();  albo Ef albo Memory
         
         /*

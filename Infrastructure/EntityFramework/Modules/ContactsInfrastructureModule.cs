@@ -16,6 +16,7 @@ public static class ContactsInfrastructureModule
         this IServiceCollection services,
         IConfiguration configuration)
     {
+        services.AddScoped<IPersonRepositoryAsync, EfPersonRepository>();
         services.AddScoped<ICompanyRepositoryAsync, EfCompanyRepository>();
         services.AddScoped<IContactRepositoryAsync, EfContactRepository>();
         services.AddScoped<IOrganizationRepositoryAsync, EfOrganizationRepository>();

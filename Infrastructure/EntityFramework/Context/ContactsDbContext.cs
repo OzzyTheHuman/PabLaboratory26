@@ -105,13 +105,37 @@ public class ContactsDbContext: IdentityDbContext<CrmUser, CrmRole, string>
             Street = "ul. Św. Filipa 17",
             Type = AddressType.Correspondence,
             // id osoby, która dodana jest niżej
-            ContactId = Guid.Parse("3d54091d-abc8-49ec-9590-93ad3ed5458f")
+            ContactId = Guid.Parse("3d54091d-abc8-49ec-9590-93ad3ed5458f"),
         };
+        
+        var address2 = new
+        {
+            Id = Guid.Parse("FFFFFFFF-FFFF-FFFF-FFFF-FFFFFFFFFFFA"),
+            City = "Kraków",
+            Country = "Poland",
+            PostalCode = "25-009",
+            Street = "ul. Św. Filipa 17",
+            Type = AddressType.Correspondence,
+            // id osoby, która dodana jest niżej
+            ContactId = Guid.Parse("B4DCB17C-F875-43F8-9D66-36597895A466"),
+        };
+
+        var addressCompany = new
+        {
+            Id = Guid.Parse("FFFFFFFF-FFFF-FFFF-FFFF-FFFFFFFFFFFB"),
+            City = "Kraków",
+            Country = "Poland",
+            PostalCode = "31-150",
+            Street = "ul. sw Filipa 17",
+            Type = AddressType.Correspondence,
+            ContactId = Guid.Parse("516A34D7-CCFB-4F20-85F3-62BD0F3AF271")
+        };
+
 
         //mapowanie adresu jako typu osadzonej w encji Contact 
         builder.Entity<Contact>()
             .OwnsOne(c => c.Address)
-            .HasData(address);
+            .HasData(address, address2, addressCompany);
         
         // przykładowe kontakty typu Person
         builder.Entity<Person>(entity =>
@@ -160,46 +184,34 @@ public class ContactsDbContext: IdentityDbContext<CrmUser, CrmRole, string>
         string USER_READ_ONLY_ID = "EEEEEEEE-EEEE-EEEE-EEEE-EEEEEEEEEEEE";
         
 
-        builder.Entity<IdentityRole>(entity =>
+        // zmiana z IdentityRole, sypało błędami z FK SQLite Error 19: 'FOREIGN KEY constraint failed'.
+        builder.Entity<CrmRole>(entity =>
         {
             entity.HasData(
-                new IdentityRole()
+                new CrmRole()
                 {
+                    Id = ROLE_ADMINISTRATOR_ID,
                     Name = UserRole.Administrator.ToString(),
                     NormalizedName = UserRole.Administrator.ToString().ToUpper(),
-                    Id = ROLE_ADMINISTRATOR_ID,
                     ConcurrencyStamp = ROLE_ADMINISTRATOR_ID
                 },
-                new IdentityRole()
+                new CrmRole()
                 {
-                    Name = UserRole.SalesManager.ToString(),
-                    NormalizedName = UserRole.SalesManager.ToString().ToUpper(),
                     Id = ROLE_SALES_MANAGER_ID,
+                    Name = UserRole.SalesManager.ToString(),
+                    NormalizedName =  UserRole.SalesManager.ToString().ToUpper(),
                     ConcurrencyStamp = USER_SALES_MANAGER_ID
                 });
         });
         
-        builder.Entity<IdentityUserRole<string>>(entity =>
-        {
-            entity.HasData(
-                new IdentityUserRole<string>
-                {
-                    RoleId = ROLE_ADMINISTRATOR_ID,
-                    UserId = USER_ADMINISTRATOR_ID
-                },
-                new IdentityUserRole<string>
-                {
-                    RoleId = ROLE_SALES_MANAGER_ID,
-                    UserId = USER_SALES_MANAGER_ID
-                });
-        });
+        
         
         builder.Entity<CrmUser>(entity =>
         {
             entity.HasData(
                 new CrmUser()
                 {
-                    Id = ROLE_ADMINISTRATOR_ID,
+                    Id = USER_ADMINISTRATOR_ID,
                     UserName = "Nowak12",
                     NormalizedUserName = "NOWAK12",
                     Email = "nowak.admin@example.com",
@@ -207,7 +219,7 @@ public class ContactsDbContext: IdentityDbContext<CrmUser, CrmRole, string>
                     EmailConfirmed = false,
                     PasswordHash = null,
                     SecurityStamp = Guid.NewGuid().ToString(),
-                    ConcurrencyStamp = ROLE_ADMINISTRATOR_ID,
+                    ConcurrencyStamp = USER_ADMINISTRATOR_ID,
                     PhoneNumber = null,
                     PhoneNumberConfirmed = false,
                     TwoFactorEnabled = false,
@@ -223,7 +235,7 @@ public class ContactsDbContext: IdentityDbContext<CrmUser, CrmRole, string>
                 },
                 new CrmUser
                 {
-                    Id = ROLE_SALES_MANAGER_ID,
+                    Id = USER_SALES_MANAGER_ID,
                     UserName = "Wysocki90",
                     NormalizedUserName = "WYSOCKI90",
                     Email = "wysocki.menager@example.com",
@@ -231,7 +243,7 @@ public class ContactsDbContext: IdentityDbContext<CrmUser, CrmRole, string>
                     EmailConfirmed = false,
                     PasswordHash = null,
                     SecurityStamp = Guid.NewGuid().ToString(),
-                    ConcurrencyStamp = ROLE_SALES_MANAGER_ID,
+                    ConcurrencyStamp = USER_SALES_MANAGER_ID,
                     PhoneNumber = null,
                     PhoneNumberConfirmed = false,
                     TwoFactorEnabled = false,
@@ -246,6 +258,21 @@ public class ContactsDbContext: IdentityDbContext<CrmUser, CrmRole, string>
                     CreatedAt = DateTime.Now
                 });
         });
+
+        builder.Entity<IdentityUserRole<string>>(entity =>
+        {
+            entity.HasData(
+                new IdentityUserRole<string>
+                {
+                    RoleId = ROLE_ADMINISTRATOR_ID,
+                    UserId = USER_ADMINISTRATOR_ID
+                },
+                new IdentityUserRole<string>
+                {
+                    RoleId = ROLE_SALES_MANAGER_ID,
+                    UserId = USER_SALES_MANAGER_ID
+                });
+        });
         
         // Status z Enum na String
         builder.Entity<Contact>()
@@ -255,7 +282,7 @@ public class ContactsDbContext: IdentityDbContext<CrmUser, CrmRole, string>
         // Relacja 1-do-wielu: Contact -> Note
         builder.Entity<Contact>()
             .HasMany(c => c.Notes)
-            .WithOne() // zakładam, że w Note nie ma właściwości nawigacyjnej z powrotem do Contact
+            .WithOne()
             .HasForeignKey("ContactId")
             .OnDelete(DeleteBehavior.Cascade);
 
