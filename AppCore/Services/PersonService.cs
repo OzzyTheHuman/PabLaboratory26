@@ -87,6 +87,7 @@ public class PersonService(IContactUnitOfWork unitOfWork) : IPersonService
     public async Task RemoveContact(Guid contactId)
     {
         await unitOfWork.Persons.RemoveById(contactId);
+        await unitOfWork.SaveChangesAsync();
     }
 
     public async Task AddNoteToContact(Guid contactId, Note note)
@@ -145,8 +146,7 @@ public class PersonService(IContactUnitOfWork unitOfWork) : IPersonService
             CreatedAt = DateTime.UtcNow
         };
 
-        person.Notes.Add(note);
-        await unitOfWork.Persons.UpdateAsync(person);
+        await unitOfWork.Contacts.AddNoteToContactAsync(personId, note);
         await unitOfWork.SaveChangesAsync();
 
         return note;
