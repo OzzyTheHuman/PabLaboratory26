@@ -12,13 +12,20 @@ Content-Type: application/json
 {
   "firstName": "Adam",
   "lastName" : "Nowak",
-  "Email": "adam@wsei.edu.pl",
-  "phone": "48 123 456 789"
+  "Email": "adam+post@wsei.edu.pl",
+  "phone": "48 123 456 789",
+  "address": {
+    "street": "ul. Testowa 1",
+    "city": "Krakow",
+    "postalCode": "30-001",
+    "country": "Poland",
+    "type": 1
+  }
 }
 
 ###
 // wyświetl tylko tą jedną osobę z konkretnym id (trzeba podmienic id na akutalne!)
-GET {{WebApi_HostAddress}}/api/contacts/fff0ab51-dd74-4380-9df4-93beec50cf70
+GET {{WebApi_HostAddress}}/api/contacts/3d54091d-abc8-49ec-9590-93ad3ed5458f
 Accept: application/json
 
 
@@ -34,16 +41,22 @@ Content-Type: application/json
 
 ###
 // edytuj osobę z tym konkretnym id
-PUT {{WebApi_HostAddress}}/api/contacts/fff0ab51-dd74-4380-9df4-93beec50cf70
+PUT {{WebApi_HostAddress}}/api/contacts/3d54091d-abc8-49ec-9590-93ad3ed5458f
 Content-Type: application/json
 
 {
   "firstName": "Grzegorz"
 }
 
+
+###
+// usun osobę 
+DELETE {{WebApi_HostAddress}}/api/contacts/ce4d0369-77f9-43cc-b4d6-55cd72477af9
+
+
 ###
 // dodaj notatkę do konkretnego kontaktu (gdy go nie ma, obsłuży się wyjątek)
-POST {{WebApi_HostAddress}}/api/contacts/03ba4e80-ab3b-4d45-a0b9-7158778db68e/notes
+POST {{WebApi_HostAddress}}/api/contacts/3d54091d-abc8-49ec-9590-93ad3ed5458f/notes
 Content-Type: application/json
 
 {
@@ -53,9 +66,9 @@ Content-Type: application/json
 
 ###
 // wyświetl notatki konkretnego kontaktu
-GET {{WebApi_HostAddress}}/api/contacts/03ba4e80-ab3b-4d45-a0b9-7158778db68e/notes
+GET {{WebApi_HostAddress}}/api/contacts/3d54091d-abc8-49ec-9590-93ad3ed5458f/notes
 Content-Type: application/json
 
 ###
 // usuwanie notatki DELETE /api/contacts/{id_osoby}/notes/{id_notatki}
-DELETE {{WebApi_HostAddress}}/api/contacts/03ba4e80-ab3b-4d45-a0b9-7158778db68e/notes/03ba4e80-ab3b-4d45-a0b9-7158778db68e
+DELETE {{WebApi_HostAddress}}/api/contacts/3d54091d-abc8-49ec-9590-93ad3ed5458f/notes/11111111-2222-3333-4444-555555555555

@@ -45,6 +45,21 @@ public class ContactsController(IPersonService service) : ControllerBase
         var result = await service.UpdatePerson(id, incomingDto);
         return Ok(result);
     }
+    
+    [HttpDelete("{id:guid}")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> DeletePerson(Guid id)
+    {
+        var dto = await service.GetPersonById(id);
+        if (dto is null)
+        {
+            return NotFound();
+        }
+        
+        await service.RemoveContact(id);
+        return NoContent();
+    }
 
     [HttpPost("{contactId:guid}/notes")]
     [ProducesResponseType(typeof(NoteDto), StatusCodes.Status201Created)]
